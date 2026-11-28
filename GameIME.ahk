@@ -637,7 +637,7 @@ HasEnglishLayout() {
             v := RegRead("HKCU\Keyboard Layout\Preload", String(A_Index), "")
             if (v = "")
                 break
-            if (SubStr(v, -3) = "0409")
+            if (SubStr(v, -4) = "0409")
                 return true
         }
     }
@@ -955,6 +955,7 @@ BuildTrayMenu() {
     m.Add("打开日志", (*) => OpenPath(LogFile))
     m.Add("重新加载配置", (*) => ReloadAll())
     m.Add()
+    m.Add("原理与安全说明", (*) => ShowAbout())
     m.Add("退出", (*) => ExitApp())
 
     UpdateTrayStatus()
@@ -1260,6 +1261,7 @@ ShowSettings() {
 
     btnSave  := g.Add("Button", "x14 y524 w130 h32 Default", "保存并应用")
     btnClose := g.Add("Button", "x156 y524 w100 h32", "关闭")
+    btnAbout := g.Add("Button", "x270 y524 w130 h32", "原理与安全")
 
     SettingsGui := g
     SettingsLb  := lb
@@ -1274,6 +1276,7 @@ ShowSettings() {
     btnFg.OnEvent("Click", DoPickProcess)
     btnSave.OnEvent("Click", DoSave)
     btnClose.OnEvent("Click", (*) => SettingsGui.Hide())
+    btnAbout.OnEvent("Click", (*) => ShowAbout())
     g.OnEvent("Close", (*) => SettingsGui.Hide())
 
     g.Show()
@@ -1453,6 +1456,73 @@ ShowProcessPicker() {
     Fill()
     p.Show()
     pg := p
+}
+
+; ---------------------------------------------------------------------------
+;  原理与安全说明
+; ---------------------------------------------------------------------------
+AboutText() {
+    return "GameIME 只做三件事：`n`n"
+        . "1. 监听前台窗口切换`n"
+        . "   用 SetWinEventHook(EVENT_SYSTEM_FOREGROUND) 接收系统的窗口切换通知。`n"
+        . "   系统主动推事件，不是轮询，也没有 hook 任何系统 API。`n`n"
+        . "2. 读前台窗口属于哪个 exe`n"
+        . "   用 Windows 公开接口取窗口的进程名，和你设置里的游戏列表比对。`n"
+        . "   只取进程文件名，不读进程内存，不碰游戏数据。`n`n"
+        . "3. 命中时发一条输入法切换消息`n"
+        . "   向该窗口 PostMessage(WM_INPUTLANGCHANGEREQUEST, HKL)，`n"
+        . "   效果等同于你按 Win+空格 切换到英文输入法。`n`n`n"
+        . "它不做什么：`n`n"
+        . "  × 不注入 DLL、不创建远程线程、不加载模块到游戏`n"
+        . "  × 不读写游戏内存，不扫描特征，不改血量 / 坐标 / 背包`n"
+        . "  × 不安装驱动，不 hook API，不劫持系统调用`n"
+        . "  × 不修改游戏文件、存档、配置`n"
+        . "  × 不模拟按键，不向游戏 SendInput`n"
+        . "  × 不截屏、不读剪贴板、不联网上传`n`n`n"
+        . "为什么反作弊不会把它当成作弊：`n`n"
+        . "反作弊主要盯「进入游戏进程内部」和「篡改游戏状态」——`n"
+        . "注入、内存写入、调试器附加、驱动、异常线程。`n`n"
+        . "GameIME 全程待在游戏进程之外，唯一与游戏窗口的交互是发一条`n"
+        . "输入法切换消息。这是 Windows 输入法框架的标准消息，任何输入法、`n"
+        . "任何程序都能发，和你手动切输入法没有区别。`n"
+        . "它不改变游戏内存，不改变游戏逻辑，也不提供任何游戏内优势。`n`n`n"
+        . "日志和配置里有什么：`n`n"
+        . "  GameIME.ini    你的游戏列表、输入法选择、功能开关`n"
+        . "  game_ime.log   窗口切换的时间和进程名`n`n"
+        . "不记录按键、不记录画面、不上传任何数据。`n`n`n"
+        . "源码可审计：`n`n"
+        . "GameIME 是纯 AutoHotkey v2 脚本（GameIME.ahk），没有编译过的`n"
+        . "二进制载荷。可以逐行读，也可以直接用 tools\AutoHotkey64.exe`n"
+        . "运行 GameIME.ahk，行为和 exe 完全一致。`n`n"
+        . "仍有顾虑的话，建议先在单机模式或小号上观察一段时间再用于正式账号。"
+}
+
+ShowAbout() {
+    global APP_NAME
+    static ag := ""
+
+    if IsObject(ag) {
+        try {
+            ag.Show()
+            return
+        } catch {
+            ag := ""
+        }
+    }
+
+    g := Gui("+Resize +MinSize620x540", APP_NAME . " - 原理与安全说明")
+    g.SetFont("s10", "Microsoft YaHei UI")
+    g.MarginX := 12
+    g.MarginY := 12
+
+    ed := g.Add("Edit", "x12 y12 w640 h470 ReadOnly Multi VScroll", AboutText())
+    btn := g.Add("Button", "x12 y494 w100 h30 Default", "关闭")
+    btn.OnEvent("Click", (*) => g.Hide())
+    g.OnEvent("Close", (*) => g.Hide())
+    g.OnEvent("Escape", (*) => g.Hide())
+
+    g.Show()
+    ag := g
 }
 
 RefreshSettingsList() {
