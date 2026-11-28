@@ -1,0 +1,17 @@
+# 构建产物
+GameIME.exe
+
+# 运行时生成
+GameIME.ini
+*.log
+
+# 备份 / 临时
+*.bak
+*.bak-*
+_*.txt
+_*.png
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
