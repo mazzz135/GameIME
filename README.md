@@ -196,6 +196,27 @@ tools\AutoHotkey64.exe GameIME.ahk
 - Windows 8 以上可用「一键安装英文键盘」；更老的系统会退回写 `HKCU\Keyboard Layout\Preload`
 - 不依赖 .NET、VC 运行库
 
+## 同类项目
+
+这块需求不大，但做过的人不少。按定位列几个，方便对比选型：
+
+| 项目 | 技术栈 | 监听方式 | 说明 |
+|---|---|---|---|
+| [flyinclouds/KBLAutoSwitch](https://github.com/flyinclouds/KBLAutoSwitch) | AutoHotkey v1 | 轮询 | 用户量最大的老牌中文工具，按窗口切布局 + 托盘 / 鼠标指针提示。2022 年后停更，仓库没有 LICENSE |
+| [kyuuseiryuu/AutoIME](https://github.com/kyuuseiryuu/AutoIME) | AutoHotkey v2 | `SetWinEventHook` | 功能和 GameIME 最接近：按进程配规则、窗口捕获取进程名、中英日界面、规则冲突迁移 |
+| [mangokingTW/ImeModePersistence](https://github.com/mangokingTW/ImeModePersistence) | C++ | 事件 | 能处理**读不到 exe 名**的反作弊全屏游戏，跨窗口保持中/英；机制是保"转换模式"而非切布局 |
+| [Lv-Tree/GameAlwaysEnglish](https://github.com/Lv-Tree/GameAlwaysEnglish) | Python | 轮询 | 纯游戏向，配置简单，但需要装 Python |
+| [JackyWongX/InputMethodSwitcher](https://github.com/JackyWongX/InputMethodSwitcher) | Python | 轮询 | 偏写代码场景，支持"打 `//` 自动切中文"这类按键序列规则 |
+
+怎么选：
+
+- 只要**进游戏切英文、切出来回中文**，不想折腾 → GameIME（单文件，双击即用）
+- 想**统一管所有软件的输入法**，需要窗口捕获、冲突处理、多语言 → AutoIME
+- 游戏有**反作弊、拿不到进程名** → ImeModePersistence
+- macOS 上想要个纯粹的切换命令 → [im-select](https://github.com/daipeihust/im-select)
+
+GameIME 自己比较特别的两点：**一键安装英文键盘**（`input.dll\InstallLayoutOrTip`）和**把 TSF 输入法名字挂到语言布局后面显示**，目前没在同类工具里见到。
+
 ## 目录结构
 
 ```
