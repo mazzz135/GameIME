@@ -2,6 +2,8 @@
 
 > 通用游戏输入法自动切换 —— 进游戏自动切英文，切出来自动回中文。
 > A tiny Windows tray tool that switches your IME automatically when you enter or leave a game.
+>
+> 📖 图文说明与常见问题整理：[游戏输入法自动切换工具 GameIME](https://mazzz.cc/archives/39/)
 
 ![设置窗口](docs/screenshot.png)
 
@@ -255,3 +257,9 @@ GameIME/
 GameIME 是作者早先那个只给 DayZ 用的 `DayZ输入法切换_正式版` 泛化出来的公开版本：
 把写死的 `dayz_x64.exe / dayz.exe` 换成可配置的进程名列表，加了托盘、设置窗口和输入法自动探测，
 检测方式也从 200ms 轮询换成了系统事件。旧版本一直没有公开，这里是它的延续。
+
+## 相关链接
+
+- **图文使用说明 / 常见问题整理**：[游戏输入法自动切换工具 GameIME](https://mazzz.cc/archives/39/)
+  —— 为什么国外游戏特别容易踩输入法的坑、11 条高频问题、配置细节
+- **同作者其他工具**：[游戏库 GameLib](https://github.com/mazzz135/GameLib) —— 本地单机游戏库管理器
